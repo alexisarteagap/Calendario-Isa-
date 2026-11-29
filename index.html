@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti, Isabella 💗</title>
+<style>
+:root{--pink:#e9a8c2;--deep:#a94f79;--cream:#fff8fb;--ink:#68465a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,serif;background:linear-gradient(145deg,#fff5fa,#f8dce9);color:var(--ink);min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.screen{display:none;min-height:100vh;padding:28px 18px}
+.screen.active{display:flex;align-items:center;justify-content:center}
+.panel{width:min(100%,620px);background:#ffffffdc;border:1px solid white;border-radius:28px;padding:28px;box-shadow:0 15px 50px #a94f7922;text-align:center}
+h1{font-size:clamp(34px,8vw,55px);margin:10px 0;color:#a94f79}
+h2{color:#a94f79}
+p{line-height:1.65}
+.tree{font-size:90px;filter:drop-shadow(0 8px 8px #c77)}
+.primary{background:linear-gradient(120deg,#d987aa,#b85e88);color:white;padding:15px 24px;border-radius:18px;font-weight:bold;box-shadow:0 7px 18px #b85e8840}
+.secondary{background:#f8e3ed;color:#965271;padding:12px 18px;border-radius:14px}
+input,textarea{width:100%;padding:13px;border:1px solid #e5b8cb;border-radius:13px;background:#fffafd;color:#68465a;margin:8px 0}
+textarea{min-height:110px;resize:vertical}
+#calendar{width:min(100%,850px);margin:auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.day{min-height:105px;border-radius:18px;background:#fff;box-shadow:0 5px 15px #a94f7918;color:#a94f79;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.day strong{font-size:25px}
+.day.locked{opacity:.5;filter:grayscale(.5)}
+.day.open{background:linear-gradient(145deg,#fff,#f9dce9);border:1px solid #efc3d6}
+.animal{font-size:75px;animation:deliver 2.5s ease-in-out infinite}
+@keyframes deliver{0%,100%{transform:translateX(-12px) rotate(-4deg)}50%{transform:translateX(12px) rotate(4deg)}}
+.giftbox{font-size:65px;animation:pop 1s ease-in-out infinite alternate}
+@keyframes pop{to{transform:translateY(-9px) scale(1.06)}}
+.photo{width:100%;max-height:340px;object-fit:cover;border-radius:18px;margin:12px 0;box-shadow:0 8px 25px #8d456622}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gallery img{width:100%;height:190px;object-fit:cover;border-radius:14px}
+.letter{background:#fff9fc;border:1px solid #f0c8d9;padding:20px;border-radius:18px;text-align:left;line-height:1.8;white-space:pre-line}
+.song{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff5fa;padding:13px;border-radius:14px;margin:10px 0;text-align:left}
+.song a{color:#a94f79;font-weight:bold}
+.adminbox{margin-top:20px;padding:18px;background:#fff5fa;border-radius:18px;text-align:left}
+.small{font-size:13px;opacity:.75}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.flake{position:absolute;top:-20px;color:white;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.day{min-height:90px;padding:7px}.panel{padding:22px 17px}.gallery img{height:145px}}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+
+<section id="welcome" class="screen active">
+ <div class="panel">
+  <div class="tree">🎄</div>
+  <div style="font-size:25px">✨ 💗 ✨</div>
+  <h1>Para ti, Isabella</h1>
+  <p>Preparé algo especial para ti: 24 días, 24 sorpresas y un montón de razones para recordarte lo mucho que te quiero.</p>
+  <p>Cada regalo guarda un pedacito de nosotros. Espero que disfrutes cada uno tanto como yo disfruté prepararlos.</p>
+  <button class="primary" onclick="show('login')">Abrir mi diciembre 💗</button>
+ </div>
+</section>
+
+<section id="login" class="screen">
+ <div class="panel">
+  <div style="font-size:55px">🔐</div>
+  <h2>Un pequeño secreto...</h2>
+  <p>Escribe tu clave para descubrir tu sorpresa.</p>
+  <input id="pin" type="password" inputmode="numeric" placeholder="Tu contraseña" maxlength="6">
+  <button class="primary" onclick="login()">Desbloquear 💗</button>
+  <p id="pinError" class="small"></p>
+ </div>
+</section>
+
+<section id="calendarScreen" class="screen">
+ <div id="calendar">
+  <div class="topline">
+   <div><h1 style="font-size:34px">Nuestro diciembre 💗</h1><p>24 regalos hechos pensando en ti.</p></div>
+   <button class="secondary" onclick="show('welcome')">Salir</button>
+  </div>
+  <div id="days" class="grid"></div>
+  <p class="small" style="text-align:center">Un regalo nuevo cada día, del 1 al 24 de diciembre.</p>
+ </div>
+</section>
+
+<section id="giftScreen" class="screen">
+ <div class="panel">
+  <div id="animal" class="animal">🐰</div>
+  <p id="deliveryText">¡Alguien viene a entregarte una sorpresa!</p>
+  <div class="giftbox">🎁</div>
+  <h2 id="giftTitle"></h2>
+  <div id="giftContent"></div>
+  <button class="primary" onclick="show('calendarScreen')">Volver al calendario</button>
+ </div>
+</section>
+
+<section id="adminScreen" class="screen">
+ <div class="panel" style="text-align:left">
+  <h1 style="font-size:34px">Tus regalos 💗</h1>
+  <p>Elige un día y personaliza su sorpresa.</p>
+  <label>Día</label>
+  <select id="editDay" onchange="loadEditor()"></select>
+  <label>Título</label>
+  <input id="editTitle" placeholder="Título del regalo">
+  <label>Mensaje o carta</label>
+  <textarea id="editMessage" placeholder="Escribe algo especial..."></textarea>
+  <label>Animal que entrega el regalo</label>
+  <select id="editAnimal"></select>
+  <button class="primary" style="width:100%" onclick="saveGift()">✨ Actualizar regalo</button>
+  <p id="savedMessage" class="small"></p>
+  <hr style="border:0;border-top:1px solid #edc5d6;margin:22px 0">
+  <p><b>Fotos</b></p>
+  <p class="small">Las fotos se muestran si subes los archivos al repositorio con los nombres foto1.jpg a foto6.jpg.</p>
+  <p><b>Playlist para Isabella</b></p>
+  <div id="adminSongs"></div>
+  <button class="secondary" onclick="show('calendarScreen')">Volver al calendario</button>
+ </div>
+</section>
+
+<script>
+const VISITOR_PIN="040525";
+const ADMIN_PIN="771170";
+let adminMode=false;
+
+const animals=[
+ ["🐰","Conejito blanco"],["🐶","Perrito dorado"],["🦜","Agapornis"],
+ ["🐼","Panda rojo"],["🦦","Nutria"],["🦔","Erizo"],
+ ["🐧","Pingüino"],["🦊","Zorrito"],["🐨","Koala"],
+ ["🦫","Capibara"],["🐥","Patito"],["🦌","Ciervito"],
+ ["🐹","Hámster"],["🐭","Chinchilla"],["🐿️","Ardilla"],
+ ["🦙","Alpaca"],["🐑","Corderito"],["🐘","Elefantito"],
+ ["🦭","Foca"],["🦉","Búho"],["🐢","Tortuguita"],
+ ["🦝","Mapache"],["🦢","Cisne"],["🦘","Cangurito arborícola"]
+];
+
+const songs=[
+ ["MIL VIDAS — Mora, Ryan Castro","https://www.youtube.com/results?search_query=Mora+Ryan+Castro+Mil+Vidas"],
+ ["WO OH OH — Omar Courtz, ROA","https://www.youtube.com/results?search_query=Omar+Courtz+ROA+WO+OH+OH"],
+ ["MUSA — Omar Courtz","https://www.youtube.com/results?search_query=Omar+Courtz+MUSA"],
+ ["Luces de colores — Omar Courtz","https://www.youtube.com/results?search_query=Omar+Courtz+Luces+de+colores"],
+ ["キ — Omar Courtz","https://www.youtube.com/results?search_query=Omar+Courtz+music"],
+ ["Otra noche — Omar Courtz","https://www.youtube.com/results?search_query=Omar+Courtz+Otra+noche"]
+];
+
+const defaults=[
+ ["Una sorpresa para empezar","Quería que diciembre comenzara con algo bonito. Y qué mejor que recordarte que eres una de mis personas favoritas. 💗"],
+ ["Un recuerdo nuestro","Hay momentos que quisiera guardar para siempre. Este es uno de ellos. Gracias por hacer tan especiales hasta los días normales."],
+ ["Nuestra canción","Hay canciones que, apenas empiezan, me hacen pensar en ti. Esta playlist tiene un poquito de nosotros."],
+ ["Una razón para sonreír","Me encanta tu forma de ser, tus ocurrencias y esa manera tan tuya de hacer que todo sea más bonito."],
+ ["Una carta pequeñita","No necesito una ocasión especial para decirte que me encanta compartir mi tiempo contigo. Gracias por estar en mi vida."],
+ ["Nuestro concierto","De todos los recuerdos que hemos creado, este tiene un lugar especial. Qué bonito fue vivirlo contigo."],
+ ["Un día contigo","Mi plan favorito no tiene que ser complicado. A veces solo quiero estar contigo, hablar de cualquier cosa y disfrutar."],
+ ["Una playlist para ti","Cada canción tiene una vibra distinta, pero todas me recuerdan a momentos que quiero seguir viviendo contigo."],
+ ["Tu sonrisa","Ojalá nunca te falten motivos para sonreír. Y ojalá yo pueda seguir siendo parte de muchos de ellos."],
+ ["Un recuerdo favorito","Si pudiera repetir algunos momentos, elegiría muchos de los que he vivido a tu lado."],
+ ["Un abrazo a distancia","Si hoy pudiera regalarte algo en persona, sería un abrazo largo y un recordatorio de lo importante que eres para mí."],
+ ["Lo que admiro de ti","Admiro tu personalidad, tu forma de ver las cosas y esos detalles tuyos que quizá ni notas, pero que me encantan."],
+ ["Un ratito para nosotros","Guarda esta sorpresa para cuando quieras recordar que hay alguien que piensa en ti con muchísimo cariño."],
+ ["Una promesa bonita","Quiero seguir creando recuerdos contigo, aprender juntos y disfrutar cada nueva aventura que llegue."],
+ ["Se me ocurre algo...","Que nunca nos falten las risas, las fotos espontáneas y las historias que después recordaremos con una sonrisa."],
+ ["Una pausa bonita","Respira, sonríe y recuerda que mereces cosas bonitas. Hoy esta sorpresa es solo para ti."],
+ ["Gracias por tanto","Gracias por cada momento, cada conversación, cada risa y cada recuerdo que hemos construido."],
+ ["Nuestro pequeño mundo","Me gusta ese mundo que se forma cuando estamos juntos. Ojalá nos queden muchísimos momentos por vivir."],
+ ["Una canción más","Pon una canción, piensa en nosotros y guarda este momento como otra pequeña parte de nuestra historia."],
+ ["Un detalle especial","No siempre hacen falta grandes regalos. A veces lo más bonito es saber que alguien pensó en ti."],
+ ["Lo que viene","Me emociona pensar en todas las experiencias que todavía nos esperan. Quiero que sigamos sumando recuerdos."],
+ ["Casi Navidad","Ya casi llega el último regalo, pero antes quería recordarte que eres alguien muy especial para mí."],
+ ["Mañana es nuestro día","Mañana hay una sorpresa distinta. Por ahora, quédate con esto: me encanta tenerte en mi vida."],
+ ["Una cena para los dos","Este cupón es una invitación a una cena juntos. Puedes canjearlo cuando quieras. Sin fecha de vencimiento. 💗"]
+];
+
+const gifts=defaults.map((g,i)=>({
+ title:g[0],message:g[1],animal:i,photo:0
+}));
+
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+function login(){
+ const p=document.getElementById("pin").value;
+ if(p===ADMIN_PIN){adminMode=true;show("adminScreen");initAdmin();return}
+ if(p===VISITOR_PIN){adminMode=false;renderCalendar();show("calendarScreen");return}
+ document.getElementById("pinError").textContent="Esa clave no es correcta. Inténtalo otra vez.";
+}
+function unlocked(day){
+ if(adminMode)return true;
+ const now=new Date();
+ const date=new Date(2026,11,day,0,0,0);
+ return now>=date;
+}
+function renderCalendar(){
+ const el=document.getElementById("days");el.innerHTML="";
+ gifts.forEach((g,i)=>{
+  const n=i+1,ok=unlocked(n);
+  const b=document.createElement("button");
+  b.className="day "+(ok?"open":"locked");
+  b.innerHTML=`<strong>${n}</strong><span>${ok?"🎁":"🔒"}</span><span style="font-size:12px">${ok?"Abrir regalo":"Próximamente"}</span>`;
+  b.onclick=()=>ok?openGift(i):alert("Este regalo se desbloquea el "+n+" de diciembre. 💗");
+  el.appendChild(b);
+ });
+}
+function openGift(i){
+ if(!unlocked(i+1)){alert("Todavía no está disponible 💗");return}
+ const g=gifts[i],a=animals[g.animal]||animals[i];
+ document.getElementById("animal").textContent=a[0];
+ document.getElementById("deliveryText").textContent=a[1]+" ha venido a entregarte algo.";
+ document.getElementById("giftTitle").textContent=g.title;
+ let html=`<div class="letter">${escapeHTML(g.message)}</div>`;
+ if(i===23){
+  html+=`<div style="margin-top:18px;padding:22px;border:2px dashed #d987aa;border-radius:20px;background:#fff5fa">
+   <div style="font-size:45px">🍽️💗</div><h2>VALE POR UNA CENA JUNTOS</h2>
+   <p>Una cena para dos, cuando tú quieras.</p>
+   <p><b>Sin fecha de vencimiento.</b></p>
+   <p>Canjeable por una noche especial, comida rica y tiempo juntos.</p>
+   <p>Con cariño, para Isabella. 💗</p>
+  </div>`;
+ }
+ if([1,2,5,8,11,17].includes(i)){
+  const photoNumber=({1:1,2:2,5:3,8:4,11:5,17:6})[i];
+  html+=`<img class="photo" src="foto${photoNumber}.jpg" alt="Un recuerdo de nosotros" onerror="this.style.display='none'">`;
+ }
+ if(i===2||i===7||i===18){
+  html+=`<h3>🎧 Una canción para ti</h3>`;
+  html+=songs.map(s=>`<div class="song"><span>${s[0]}</span><a href="${s[1]}" target="_blank" rel="noopener">Escuchar ↗</a></div>`).join("");
+ }
+ if(i===7||i===15){
+  html+=`<h3>Nuestra playlist 💗</h3>`;
+  html+=songs.map(s=>`<div class="song"><span>${s[0]}</span><a href="${s[1]}" target="_blank" rel="noopener">Reproducir ↗</a></div>`).join("");
+ }
+ document.getElementById("giftContent").innerHTML=html;
+ show("giftScreen");
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function initAdmin(){
+ const d=document.getElementById("editDay");d.innerHTML="";
+ gifts.forEach((g,i)=>d.add(new Option("Día "+(i+1),i)));
+ const a=document.getElementById("editAnimal");a.innerHTML="";
+ animals.forEach((x,i)=>a.add(new Option(x[0]+" "+x[1],i)));
+ loadEditor();
+ document.getElementById("adminSongs").innerHTML=songs.map(s=>`<div class="song"><span>${s[0]}</span><a href="${s[1]}" target="_blank">Abrir ↗</a></div>`).join("");
+}
+function loadEditor(){
+ const i=Number(document.getElementById("editDay").value),g=gifts[i];
+ document.getElementById("editTitle").value=g.title;
+ document.getElementById("editMessage").value=g.message;
+ document.getElementById("editAnimal").value=g.animal;
+}
+function saveGift(){
+ const i=Number(document.getElementById("editDay").value);
+ gifts[i].title=document.getElementById("editTitle").value;
+ gifts[i].message=document.getElementById("editMessage").value;
+ gifts[i].animal=Number(document.getElementById("editAnimal").value);
+ localStorage.setItem("isabellaGifts",JSON.stringify(gifts));
+ document.getElementById("savedMessage").textContent="✨ Regalo actualizado en este navegador.";
+}
+function loadSaved(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("isabellaGifts"));
+  if(saved&&saved.length===24)gifts.splice(0,24,...saved);
+ }catch(e){}
+}
+function snow(){
+ const box=document.getElementById("snow");
+ for(let i=0;i<24;i++){
+  const f=document.createElement("span");f.className="flake";f.textContent="❄";
+  f.style.left=Math.random()*100+"%";
+  f.style.animationDuration=(6+Math.random()*9)+"s";
+  f.style.animationDelay=(-Math.random()*12)+"s";
+  f.style.fontSize=(10+Math.random()*13)+"px";
+  box.appendChild(f);
+ }
+}
+document.getElementById("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+loadSaved();snow();
+</script>
+</body>
+</html>
